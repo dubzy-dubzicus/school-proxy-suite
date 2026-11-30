@@ -1,0 +1,22 @@
+# Render Blueprint Configuration
+# Deploy to Render: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: school-proxy-suite
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+    autoDeploy: true
+
+# Optional: Add a PostgreSQL database if needed for session storage
+# databases:
+#   - name: proxy-sessions
+#     plan: free

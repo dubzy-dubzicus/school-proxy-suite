@@ -1,0 +1,31 @@
+# Render Deployment Workflow
+# Triggers Render deploy on push to main
+# Requires RENDER_API_KEY and RENDER_SERVICE_ID secrets
+
+name: Deploy to Render
+
+on:
+  push:
+    branches: ['main', 'master']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Trigger Render Deploy
+        if: ${{ secrets.RENDER_API_KEY && secrets.RENDER_SERVICE_ID }}
+        run: |
+          curl -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"clearCache": false}'
+
+      - name: Wait for Deployment
+        if: ${{ secrets.RENDER_API_KEY && secrets.RENDER_SERVICE_ID }}
+        run: |
+          echo "Deployment triggered. Check Render dashboard for status."
+          echo "Your app will be available at: https://${{ secrets.RENDER_SERVICE_NAME }}.onrender.com"

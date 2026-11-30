@@ -1,0 +1,34 @@
+{
+  "name": "school-proxy-suite",
+  "version": "1.0.0",
+  "description": "Proxy suite for GitHub, Discord, and GeForce NOW - deployable to Render, Netlify, GitHub Pages",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo 'No build step required for backend'",
+    "netlify:build": "echo 'Netlify Functions deployed separately'"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "http-proxy-middleware": "^3.0.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "compression": "^1.7.4",
+    "morgan": "^1.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "proxy",
+    "github",
+    "discord",
+    "geforce-now",
+    "school",
+    "chromebook",
+    "render",
+    "netlify"
+  ],
+  "license": "MIT"
+}

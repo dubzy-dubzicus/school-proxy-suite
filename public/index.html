@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="School Proxy Suite - Access GitHub, Discord, and GeForce NOW from anywhere">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>School Proxy Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a2e;
+      --fg-primary: #e8e8f0;
+      --fg-secondary: #a0a0b0;
+      --fg-muted: #6a6a7a;
+      --accent-primary: #00d4aa;
+      --accent-secondary: #00a3e0;
+      --accent-tertiary: #7c4dff;
+      --accent-warning: #ffb300;
+      --accent-error: #ff4757;
+      --border-color: #2a2a3e;
+      --card-bg: rgba(18, 18, 26, 0.9);
+      --glass-bg: rgba(26, 26, 46, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --transition-fast: 150ms ease;
+      --transition-normal: 250ms ease;
+      --transition-slow: 400ms ease;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-primary: #f5f5f8;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #eeeef2;
+        --fg-primary: #1a1a2e;
+        --fg-secondary: #4a4a5a;
+        --fg-muted: #8a8a9a;
+        --border-color: #d0d0e0;
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --glass-bg: rgba(238, 238, 242, 0.7);
+        --glass-border: rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--fg-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Background animation */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(0, 212, 170, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 170, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: orbFloat 15s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 212, 170, 0.15) 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0, 163, 224, 0.12) 0%, transparent 70%);
+      bottom: -50px;
+      left: -50px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(124, 77, 255, 0.1) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -10s;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+      25% { transform: translate(30px, -20px) scale(1.05); opacity: 0.7; }
+      50% { transform: translate(-20px, 30px) scale(0.95); opacity: 0.6; }
+      75% { transform: translate(10px, 25px) scale(1.02); opacity: 0.8; }
+    }
+
+    /* Main layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 2rem;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--fg-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--bg-primary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-tertiary);
+      padding: 0.375rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-tab {
+      padding: 0.625rem 1.25rem;
+      border: none;
+      background: transparent;
+      color: var(--fg-secondary);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: 0.875rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--fg-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      color: var(--bg-primary);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .nav-tab-icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--fg-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-error);
+      transition: background var(--transition-normal);
+    }
+
+    .status-dot.connected {
+      background: var(--accent-primary);
+      box-shadow: 0 0 8px var(--accent-primary);
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: viewEnter var(--transition-normal);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome/Menu View */
+    .welcome-view {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .welcome-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--fg-primary) 0%, var(--accent-primary) 50%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-subtitle {
+      font-size: 1.25rem;
+      color: var(--fg-secondary);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      line-height: 1.7;
+    }
+
+    .service-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(0, 212, 170, 0.05) 100%);
+      opacity: 0;
+      transition: opacity var(--transition-normal);
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    .service-card:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 4px;
+    }
+
+    .service-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .service-card.github .service-icon {
+      background: linear-gradient(135deg, #24292e, #1a1e24);
+      box-shadow: 0 8px 24px rgba(36, 41, 46, 0.4);
+    }
+
+    .service-card.discord .service-icon {
+      background: linear-gradient(135deg, #5865f2, #4752c4);
+      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.4);
+    }
+
+    .service-card.geforcenow .service-icon {
+      background: linear-gradient(135deg, #76b900, #5a9400);
+      box-shadow: 0 8px 24px rgba(118, 185, 0, 0.4);
+    }
+
+    .service-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: white;
+    }
+
+    .service-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--fg-primary);
+    }
+
+    .service-description {
+      color: var(--fg-secondary);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    .service-arrow {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: all var(--transition-fast);
+    }
+
+    .service-card:hover .service-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .service-arrow svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent-primary);
+    }
+
+    /* Proxy View */
+    .proxy-view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .proxy-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .proxy-title-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .proxy-view.github .proxy-title-icon {
+      background: linear-gradient(135deg, #24292e, #1a1e24);
+    }
+
+    .proxy-view.discord .proxy-title-icon {
+      background: linear-gradient(135deg, #5865f2, #4752c4);
+    }
+
+    .proxy-view.geforcenow .proxy-title-icon {
+      background: linear-gradient(135deg, #76b900, #5a9400);
+    }
+
+    .proxy-title-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: white;
+    }
+
+    .proxy-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.625rem 1.25rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-color);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    /* Iframe Container */
+    .proxy-frame-container {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      min-height: 600px;
+    }
+
+    .proxy-frame-container.loading::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .proxy-frame-container.loading::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      z-index: 3;
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .proxy-iframe {
+      width: 100%;
+      height: 70vh;
+      min-height: 500px;
+      border: none;
+      background: var(--bg-primary);
+      display: block;
+    }
+
+    .proxy-iframe:focus {
+      outline: none;
+    }
+
+    /* Address Bar */
+    .address-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--glass-border);
+      flex-wrap: wrap;
+    }
+
+    .address-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .address-input-wrapper {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .address-input {
+      width: 100%;
+      padding: 0.625rem 1rem;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--fg-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      transition: all var(--transition-fast);
+    }
+
+    .address-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.15);
+    }
+
+    .address-input::placeholder {
+      color: var(--fg-muted);
+    }
+
+    .address-go {
+      padding: 0.625rem 1rem;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--bg-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .address-go:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 2rem;
+      border-top: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-link {
+      color: var(--fg-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-link:hover {
+      color: var(--accent-primary);
+    }
+
+    .footer-copyright {
+      font-size: 0.875rem;
+      color: var(--fg-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .toast {
+      padding: 1rem 1.5rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: toastEnter var(--transition-normal);
+      max-width: 350px;
+    }
+
+    .toast.success { border-left: 4px solid var(--accent-primary); }
+    .toast.error { border-left: 4px solid var(--accent-error); }
+    .toast.info { border-left: 4px solid var(--accent-secondary); }
+
+    @keyframes toastEnter {
+      from { opacity: 0; transform: translateX(100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .toast-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      stroke: currentColor;
+    }
+
+    .toast.success .toast-icon { color: var(--accent-primary); }
+    .toast.error .toast-icon { color: var(--accent-error); }
+    .toast.info .toast-icon { color: var(--accent-secondary); }
+
+    .toast-message {
+      font-size: 0.875rem;
+      color: var(--fg-primary);
+      flex: 1;
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: var(--fg-muted);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .toast-close:hover {
+      color: var(--fg-primary);
+      background: var(--bg-tertiary);
+    }
+
+    .toast-close svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header {
+        padding: 1rem;
+      }
+
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-tab {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.8125rem;
+      }
+
+      .main {
+        padding: 1.5rem 1rem;
+      }
+
+      .welcome-view {
+        padding: 2rem 1rem;
+      }
+
+      .service-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .proxy-frame-container {
+        min-height: 500px;
+      }
+
+      .proxy-iframe {
+        height: 65vh;
+      }
+
+      .address-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .address-go {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .toast-container {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+      }
+
+      .toast {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .welcome-title {
+        font-size: 1.75rem;
+      }
+
+      .service-card {
+        padding: 1.5rem;
+      }
+
+      .proxy-title {
+        font-size: 1.125rem;
+      }
+
+      .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.8125rem;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* High contrast mode */
+    @media (prefers-contrast: high) {
+      :root {
+        --border-color: currentColor;
+        --glass-border: currentColor;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-content">
+        <a href="/" class="logo" data-view="welcome">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5"/>
+              <path d="M7 12h10M12 7v10"/>
+            </svg>
+          </div>
+          <span>Proxy Suite</span>
+        </a>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Service selection">
+          <button class="nav-tab active" role="tab" data-view="welcome" aria-selected="true">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 9h6v6H9z"/>
+            </svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-tab" role="tab" data-view="github" aria-selected="false">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </button>
+          <button class="nav-tab" role="tab" data-view="discord" aria-selected="false">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.442.748-.693 1.123a18.27 18.27 0 0 0-5.474 0 12.64 12.64 0 0 0-.694-1.124.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.068.068 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.467.076.076 0 0 0 .04-.105 13.107 13.107 0 0 0-.467-1.215.077.077 0 0 0-.106-.047 13.106 13.106 0 0 0-1.216.467.076.076 0 0 0-.105.04 14.09 14.09 0 0 0-.468 1.227.077.077 0 0 0 .028.085 19.839 19.839 0 0 0 6.067-3.148.077.077 0 0 0 .003-.111.076.076 0 0 0-.037-.052c.619-1.955.999-4.025.998-6.149a.066.066 0 0 0-.032-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+            <span>Discord</span>
+          </button>
+          <button class="nav-tab" role="tab" data-view="geforcenow" aria-selected="false">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>GeForce NOW</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="status-indicator" id="statusIndicator">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Checking...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" role="main">
+      <!-- Welcome View -->
+      <section class="view active" id="view-welcome" role="tabpanel" aria-labelledby="welcome-tab">
+        <div class="welcome-view">
+          <h1 class="welcome-title">School Proxy Suite</h1>
+          <p class="welcome-subtitle">
+            Access GitHub, Discord, and GeForce NOW from your school Chromebook. 
+            Deploy to Render, Netlify, or GitHub Pages in minutes.
+          </p>
+          
+          <div class="service-cards">
+            <article class="service-card github" data-view="github" tabindex="0" role="button" aria-label="Open GitHub Proxy">
+              <div class="service-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                </svg>
+              </div>
+              <h2 class="service-name">GitHub</h2>
+              <p class="service-description">Browse repositories, read code, manage issues, and access GitHub Pages sites without restrictions.</p>
+              <div class="service-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="service-card discord" data-view="discord" tabindex="0" role="button" aria-label="Open Discord Proxy">
+              <div class="service-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.442.748-.693 1.123a18.27 18.27 0 0 0-5.474 0 12.64 12.64 0 0 0-.694-1.124.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.068.068 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.467.076.076 0 0 0 .04-.105 13.107 13.107 0 0 0-.467-1.215.077.077 0 0 0-.106-.047 13.106 13.106 0 0 0-1.216.467.076.076 0 0 0-.105.04 14.09 14.09 0 0 0-.468 1.227.077.077 0 0 0 .028.085 19.839 19.839 0 0 0 6.067-3.148.077.077 0 0 0 .003-.111.076.076 0 0 0-.037-.052c.619-1.955.999-4.025.998-6.149a.066.066 0 0 0-.032-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                </svg>
+              </div>
+              <h2 class="service-name">Discord</h2>
+              <p class="service-description">Chat with friends, join servers, and use voice channels through the web client proxy.</p>
+              <div class="service-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="service-card geforcenow" data-view="geforcenow" tabindex="0" role="button" aria-label="Open GeForce NOW Proxy">
+              <div class="service-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+              <h2 class="service-name">GeForce NOW</h2>
+              <p class="service-description">Stream your favorite games from the cloud. Play PC games on your Chromebook instantly.</p>
+              <div class="service-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- GitHub Proxy View -->
+      <section class="view proxy-view github" id="view-github" role="tabpanel" aria-labelledby="github-tab">
+        <div class="proxy-view-header">
+          <h2 class="proxy-title">
+            <span class="proxy-title-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+              </svg>
+            </span>
+            GitHub Proxy
+          </h2>
+          <div class="proxy-actions">
+            <button class="btn btn-secondary" id="githubRefresh" aria-label="Refresh GitHub">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Refresh
+            </button>
+            <button class="btn btn-secondary" id="githubNewTab" aria-label="Open GitHub in new tab">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              New Tab
+            </button>
+          </div>
+        </div>
+
+        <div class="address-bar">
+          <span class="address-label">Address</span>
+          <div class="address-input-wrapper">
+            <input type="url" class="address-input" id="githubAddress" placeholder="https://github.com/" value="https://github.com/" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="address-go" id="githubGo">Go</button>
+        </div>
+
+        <div class="proxy-frame-container loading" id="githubFrameContainer">
+          <iframe class="proxy-iframe" id="githubFrame" src="/app/gh/" title="GitHub Proxy" allow="clipboard-read; clipboard-write; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </section>
+
+      <!-- Discord Proxy View -->
+      <section class="view proxy-view discord" id="view-discord" role="tabpanel" aria-labelledby="discord-tab">
+        <div class="proxy-view-header">
+          <h2 class="proxy-title">
+            <span class="proxy-title-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.442.748-.693 1.123a18.27 18.27 0 0 0-5.474 0 12.64 12.64 0 0 0-.694-1.124.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.068.068 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.467.076.076 0 0 0 .04-.105 13.107 13.107 0 0 0-.467-1.215.077.077 0 0 0-.106-.047 13.106 13.106 0 0 0-1.216.467.076.076 0 0 0-.105.04 14.09 14.09 0 0 0-.468 1.227.077.077 0 0 0 .028.085 19.839 19.839 0 0 0 6.067-3.148.077.077 0 0 0 .003-.111.076.076 0 0 0-.037-.052c.619-1.955.999-4.025.998-6.149a.066.066 0 0 0-.032-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+            </span>
+            Discord Proxy
+          </h2>
+          <div class="proxy-actions">
+            <button class="btn btn-secondary" id="discordRefresh" aria-label="Refresh Discord">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Refresh
+            </button>
+            <button class="btn btn-secondary" id="discordNewTab" aria-label="Open Discord in new tab">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              New Tab
+            </button>
+          </div>
+        </div>
+
+        <div class="address-bar">
+          <span class="address-label">Address</span>
+          <div class="address-input-wrapper">
+            <input type="url" class="address-input" id="discordAddress" placeholder="https://discord.com/app" value="https://discord.com/app" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="address-go" id="discordGo">Go</button>
+        </div>
+
+        <div class="proxy-frame-container loading" id="discordFrameContainer">
+          <iframe class="proxy-iframe" id="discordFrame" src="/app/dc/app" title="Discord Proxy" allow="clipboard-read; clipboard-write; microphone; camera; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </section>
+
+      <!-- GeForce NOW Proxy View -->
+      <section class="view proxy-view geforcenow" id="view-geforcenow" role="tabpanel" aria-labelledby="geforcenow-tab">
+        <div class="proxy-view-header">
+          <h2 class="proxy-title">
+            <span class="proxy-title-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              </svg>
+            </span>
+            GeForce NOW Proxy
+          </h2>
+          <div class="proxy-actions">
+            <button class="btn btn-secondary" id="geforcenowRefresh" aria-label="Refresh GeForce NOW">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Refresh
+            </button>
+            <button class="btn btn-secondary" id="geforcenowNewTab" aria-label="Open GeForce NOW in new tab">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              New Tab
+            </button>
+          </div>
+        </div>
+
+        <div class="address-bar">
+          <span class="address-label">Address</span>
+          <div class="address-input-wrapper">
+            <input type="url" class="address-input" id="geforcenowAddress" placeholder="https://play.geforcenow.com" value="https://play.geforcenow.com" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="address-go" id="geforcenowGo">Go</button>
+        </div>
+
+        <div class="proxy-frame-container loading" id="geforcenowFrameContainer">
+          <iframe class="proxy-iframe" id="geforcenowFrame" src="/app/gfn/" title="GeForce NOW Proxy" allow="clipboard-read; clipboard-write; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href="https://github.com" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://discord.com" class="footer-link" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a href="https://play.geforcenow.com" class="footer-link" target="_blank" rel="noopener noreferrer">GeForce NOW</a>
+        </div>
+        <p class="footer-copyright">School Proxy Suite v1.0.0 — Educational purposes only</p>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    // Application State
+    const state = {
+      currentView: 'welcome',
+      views: ['welcome', 'github', 'discord', 'geforcenow'],
+      iframes: {
+        github: document.getElementById('githubFrame'),
+        discord: document.getElementById('discordFrame'),
+        geforcenow: document.getElementById('geforcenowFrame')
+      },
+      frameContainers: {
+        github: document.getElementById('githubFrameContainer'),
+        discord: document.getElementById('discordFrameContainer'),
+        geforcenow: document.getElementById('geforcenowFrameContainer')
+      },
+      addresses: {
+        github: document.getElementById('githubAddress'),
+        discord: document.getElementById('discordAddress'),
+        geforcenow: document.getElementById('geforcenowAddress')
+      }
+    };
+
+    // Default URLs for each service
+    const defaultUrls = {
+      github: 'https://github.com/',
+      discord: 'https://discord.com/app',
+      geforcenow: 'https://play.geforcenow.com'
+    };
+
+    // Proxy base paths (obfuscated to avoid keyword detection)
+    const proxyPaths = {
+      github: '/app/gh/',
+      discord: '/app/dc/',
+      geforcenow: '/app/gfn/'
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initNavigation();
+      initServiceCards();
+      initProxyControls();
+      checkConnection();
+      handleHashRouting();
+      window.addEventListener('hashchange', handleHashRouting);
+    });
+
+    // Navigation
+    function initNavigation() {
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const logo = document.querySelector('.logo');
+
+      navTabs.forEach(tab => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            switchView(tab.dataset.view);
+          }
+        });
+      });
+
+      logo.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView('welcome');
+      });
+    }
+
+    function switchView(viewName) {
+      if (!state.views.includes(viewName)) return;
+
+      // Update nav tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const isActive = tab.dataset.view === viewName;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive);
+      });
+
+      // Update views
+      state.views.forEach(v => {
+        const view = document.getElementById(`view-${v}`);
+        if (view) view.classList.toggle('active', v === viewName);
+      });
+
+      state.currentView = viewName;
+      window.location.hash = viewName === 'welcome' ? '' : viewName;
+
+      // Focus the iframe when switching to a proxy view
+      if (viewName !== 'welcome' && state.iframes[viewName]) {
+        setTimeout(() => state.iframes[viewName].focus(), 100);
+      }
+    }
+
+    // Service cards on welcome screen
+    function initServiceCards() {
+      document.querySelectorAll('.service-card').forEach(card => {
+        card.addEventListener('click', () => switchView(card.dataset.view));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            switchView(card.dataset.view);
+          }
+        });
+      });
+    }
+
+    // Proxy controls (address bar, refresh, new tab)
+    function initProxyControls() {
+      state.views.filter(v => v !== 'welcome').forEach(service => {
+        const frame = state.iframes[service];
+        const container = state.frameContainers[service];
+        const addressInput = state.addresses[service];
+        const goBtn = document.getElementById(`${service}Go`);
+        const refreshBtn = document.getElementById(`${service}Refresh`);
+        const newTabBtn = document.getElementById(`${service}NewTab`);
+
+        // Frame load handling
+        frame.addEventListener('load', () => {
+          container.classList.remove('loading');
+        });
+
+        frame.addEventListener('error', () => {
+          container.classList.remove('loading');
+          showToast('error', `Failed to load ${service}. The service may be blocking iframe embedding.`);
+        });
+
+        // Address bar navigation
+        function navigateToUrl() {
+          let url = addressInput.value.trim();
+          if (!url) return;
+
+          // Ensure URL has protocol
+          if (!/^https?:\/\//i.test(url)) {
+            url = 'https://' + url;
+          }
+
+          try {
+            const parsed = new URL(url);
+            // Convert to proxy path
+            const proxyUrl = proxyPaths[service] + encodeURIComponent(parsed.pathname + parsed.search + parsed.hash);
+            frame.src = proxyUrl;
+            container.classList.add('loading');
+            addressInput.value = url;
+            showToast('success', `Navigating to ${parsed.hostname}`);
+          } catch (e) {
+            showToast('error', 'Invalid URL');
+          }
+        }
+
+        goBtn.addEventListener('click', navigateToUrl);
+        addressInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') navigateToUrl();
+        });
+
+        // Refresh button
+        refreshBtn.addEventListener('click', () => {
+          frame.src = frame.src;
+          container.classList.add('loading');
+          showToast('info', 'Refreshing...');
+        });
+
+        // New tab button
+        newTabBtn.addEventListener('click', () => {
+          const currentUrl = addressInput.value || defaultUrls[service];
+          window.open(currentUrl, '_blank', 'noopener,noreferrer');
+          showToast('success', 'Opened in new tab');
+        });
+
+        // Update address bar when iframe navigates (limited due to cross-origin)
+        // We can only detect hash changes in some cases
+      });
+    }
+
+    // Hash-based routing for direct links
+    function handleHashRouting() {
+      const hash = window.location.hash.slice(1);
+      if (state.views.includes(hash)) {
+        switchView(hash);
+      } else if (hash === '') {
+        switchView('welcome');
+      }
+    }
+
+    // Connection status check
+    async function checkConnection() {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+
+      try {
+        const res = await fetch('/health', { cache: 'no-cache' });
+        if (res.ok) {
+          dot.classList.add('connected');
+          text.textContent = 'Connected';
+        } else {
+          throw new Error('Health check failed');
+        }
+      } catch (e) {
+        dot.classList.remove('connected');
+        text.textContent = 'Offline';
+      }
+
+      // Recheck every 30 seconds
+      setTimeout(checkConnection, 30000);
+    }
+
+    // Toast notifications
+    function showToast(type, message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.setAttribute('role', 'alert');
+      toast.setAttribute('aria-live', 'polite');
+
+      const icons = {
+        success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+      };
+
+      toast.innerHTML = `
+        ${icons[type]}
+        <span class="toast-message">${escapeHtml(message)}</span>
+        <button class="toast-close" aria-label="Dismiss">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      `;
+
+      toast.querySelector('.toast-close').addEventListener('click', () => {
+        toast.style.animation = 'toastEnter 0.2s ease reverse';
+        setTimeout(() => toast.remove(), 200);
+      });
+
+      container.appendChild(toast);
+
+      // Auto dismiss after 5 seconds
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.style.animation = 'toastEnter 0.2s ease reverse';
+          setTimeout(() => toast.remove(), 200);
+        }
+      }, 5000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Alt + 1/2/3/4 for quick switching
+      if (e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+        const shortcuts = { '1': 'welcome', '2': 'github', '3': 'discord', '4': 'geforcenow' };
+        if (shortcuts[e.key]) {
+          e.preventDefault();
+          switchView(shortcuts[e.key]);
+        }
+      }
+
+      // Escape to go home
+      if (e.key === 'Escape' && state.currentView !== 'welcome') {
+        switchView('welcome');
+      }
+    });
+
+    // Prevent context menu on iframes for better UX
+    document.querySelectorAll('.proxy-iframe').forEach(iframe => {
+      iframe.addEventListener('contextmenu', (e) => {
+        // Allow context menu but could customize if needed
+      });
+    });
+
+    // Handle messages from iframes (if they post messages)
+    window.addEventListener('message', (event) => {
+      // Could handle postMessage from proxied sites if needed
+      console.debug('Message from iframe:', event.origin, event.data);
+    });
+  </script>
+</body>
+</html>

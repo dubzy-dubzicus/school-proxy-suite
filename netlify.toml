@@ -1,0 +1,67 @@
+# Netlify Configuration
+# Deploy to Netlify: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm ci"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["server.js", "package.json", "package-lock.json"]
+  external_node_modules = ["http-proxy-middleware", "express", "cors", "helmet", "compression", "morgan"]
+
+[[plugins]]
+  package = "@netlify/plugin-functions-core"
+
+# Redirects for SPA and proxy routes (obfuscated paths)
+[[redirects]]
+  from = "/app/gh/*"
+  to = "/.netlify/functions/proxy-github/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/app/dc/*"
+  to = "/.netlify/functions/proxy-discord/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/app/gfn/*"
+  to = "/.netlify/functions/proxy-geforcenow/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/health"
+  status = 200
+
+# SPA fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Headers for security and iframe support
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "ALLOWALL"
+    Content-Security-Policy = "frame-ancestors *; default-src 'self' 'unsafe-inline' 'unsafe-eval' data: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self' https: wss:; frame-src *;"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "clipboard-read=*, clipboard-write=*, fullscreen=*, microphone=*, camera=*, gamepad=*"
+
+[[headers]]
+  for = "/app/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD"
+    Access-Control-Allow-Headers = "Content-Type, Authorization, Accept, Accept-Language, Cache-Control, Pragma"
+    Access-Control-Allow-Credentials = "true"
+
+# Environment variables (set in Netlify dashboard)
+# NODE_ENV = "production"
