@@ -44,6 +44,143 @@ const STRIP_RESPONSE_HEADERS = [
   'cf-ray', 'cf-cache-status', 'x-discord-rate-limit'
 ];
 
+// Proxy timeout configuration (fail fast on blocked IPs)
+const PROXY_TIMEOUTS = {
+  connect: 10000,    // 10s to establish connection
+  proxy: 30000,      // 30s for response
+  idle: 60000        // 60s idle timeout
+};
+
+// Circuit breaker state
+const circuitBreakers = {
+  github: { failures: 0, lastFailure: 0, open: false },
+  discord: { failures: 0, lastFailure: 0, open: false },
+  geforcenow: { failures: 0, lastFailure: 0, open: false }
+};
+
+const CIRCUIT_THRESHOLD = 3;        // Open after 3 failures
+const CIRCUIT_RESET_MS = 60000;     // Try again after 60s
+
+function checkCircuit(service) {
+  const cb = circuitBreakers[service];
+  if (cb.open) {
+    if (Date.now() - cb.lastFailure > CIRCUIT_RESET_MS) {
+      cb.open = false;
+      cb.failures = 0;
+      console.log(`Circuit reset for ${service}`);
+      return false;
+    }
+    return true; // Circuit open - fail fast
+  }
+  return false;
+}
+
+function recordFailure(service) {
+  const cb = circuitBreakers[service];
+  cb.failures++;
+  cb.lastFailure = Date.now();
+  if (cb.failures >= CIRCUIT_THRESHOLD) {
+    cb.open = true;
+    console.warn(`Circuit OPEN for ${service} after ${cb.failures} failures`);
+  }
+}
+
+function recordSuccess(service) {
+  const cb = circuitBreakers[service];
+  cb.failures = 0;
+  cb.open = false;
+}
+
+// Textise fallback URLs (read-only, no JS)
+const TEXTISE_FALLBACKS = {
+  github: 'https://r.jina.ai/http://github.com',
+  discord: 'https://r.jina.ai/http://discord.com',
+  geforcenow: 'https://r.jina.ai/http://play.geforcenow.com'
+};
+
+// Fallback response handler - serves textise version or error page
+async function resFallback(req, res, service, errorMsg) {
+  const accept = req.headers.accept || '';
+  const wantsHtml = accept.includes('text/html');
+  
+  // Try textise fallback for GET requests
+  if (req.method === 'GET' && wantsHtml) {
+    try {
+      const fallbackUrl = TEXTISE_FALLBACKS[service] + req.path.replace(PATHS[service], '');
+      console.log(`Falling back to textise for ${service}: ${fallbackUrl}`);
+      
+      const response = await fetch(fallbackUrl, {
+        headers: { 'User-Agent': GENERIC_UA },
+        timeout: 15000
+      });
+      
+      if (response.ok) {
+        let html = await response.text();
+        // Rewrite links in textise output
+        html = html.replace(/https?:\/\/r\.jina\.ai\/http:/g, 'https://');
+        html = html.replace(/href="\//g, `href="${PATHS[service]}/`);
+        
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('X-Fallback', 'textise');
+        return res.send(html);
+      }
+    } catch (e) {
+      console.error('Textise fallback failed:', e.message);
+    }
+  }
+  
+  // Return error page with helpful info
+  const errorHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${service.toUpperCase()} Proxy Unavailable</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; 
+           background: #0a0a0f; color: #e8e8f0; line-height: 1.6; }
+    .card { background: #12121a; border: 1px solid #2a2a3e; border-radius: 12px; padding: 24px; }
+    h1 { color: #ff4757; margin-top: 0; }
+    .badge { display: inline-block; background: #ffb300; color: #0a0a0f; padding: 4px 12px; 
+             border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 16px; }
+    pre { background: #0a0a0f; padding: 12px; border-radius: 8px; overflow: auto; font-size: 13px; }
+    a { color: #00d4aa; }
+    .hint { color: #a0a0b0; font-size: 14px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">PROXY UNAVAILABLE</span>
+    <h1>${service.toUpperCase()} Proxy</h1>
+    <p>The upstream service (${TARGETS[service]}) is not responding from this server's IP.</p>
+    <p><strong>Error:</strong> ${errorMsg}</p>
+    
+    <h3>Why this happens:</h3>
+    <ul>
+      <li>Free hosting IPs (Render, etc.) are often blocked by GitHub/Discord/GeForce NOW</li>
+      <li>Anti-bot systems detect datacenter IPs</li>
+    </ul>
+    
+    <h3>Solutions:</h3>
+    <ol>
+      <li><strong>Deploy to a different platform:</strong> Railway, Fly.io, Netlify, Koyeb</li>
+      <li><strong>Use a custom domain</strong> with Cloudflare proxy (orange cloud)</li>
+      <li><strong>Upgrade to paid tier</strong> for clean IP ranges</li>
+    </ol>
+    
+    <div class="hint">
+      <p>Current circuit status: ${circuitBreakers[service].open ? 'OPEN (failing fast)' : 'CLOSED'}</p>
+      <p>Failures: ${circuitBreakers[service].failures}/${CIRCUIT_THRESHOLD}</p>
+    </div>
+  </div>
+</body>
+</html>`;
+  
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.status(502).send(errorHtml);
+}
+
 // Security & performance middleware
 app.use(helmet({
   contentSecurityPolicy: false,
@@ -251,7 +388,15 @@ const githubProxy = createProxyMiddleware({
   secure: true,
   followRedirects: true,
   selfHandleResponse: true,
-  onProxyReq: (proxyReq, req) => sanitizeRequestHeaders(proxyReq, req),
+  timeout: PROXY_TIMEOUTS.connect,
+  proxyTimeout: PROXY_TIMEOUTS.proxy,
+  onProxyReq: (proxyReq, req) => {
+    // Circuit breaker check
+    if (checkCircuit('github')) {
+      return resFallback(req, res, 'github', 'Service temporarily unavailable (circuit open)');
+    }
+    sanitizeRequestHeaders(proxyReq, req);
+  },
   onProxyRes: async (proxyRes, req, res) => {
     sanitizeResponseHeaders(proxyRes);
     
@@ -280,17 +425,20 @@ const githubProxy = createProxyMiddleware({
       delete proxyRes.headers['content-length'];
       delete proxyRes.headers['content-encoding'];
       
+      recordSuccess('github');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       res.end(body);
     } else {
+      recordSuccess('github');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
     }
   },
   onError: (err, req, res) => {
     console.error('GitHub Proxy Error:', err.message);
+    recordFailure('github');
     if (!res.headersSent) {
-      res.status(502).json({ error: 'GitHub proxy error' });
+      resFallback(req, res, 'github', err.message);
     }
   },
   logLevel: 'silent'
@@ -304,11 +452,17 @@ const discordProxy = createProxyMiddleware({
   followRedirects: true,
   ws: true,
   selfHandleResponse: true,
+  timeout: PROXY_TIMEOUTS.connect,
+  proxyTimeout: PROXY_TIMEOUTS.proxy,
   // Path rewriting to hide Discord paths
   pathRewrite: {
     [`^${PATHS.discord}`]: ''
   },
   onProxyReq: (proxyReq, req) => {
+    // Circuit breaker check
+    if (checkCircuit('discord')) {
+      return resFallback(req, res, 'discord', 'Service temporarily unavailable (circuit open)');
+    }
     sanitizeRequestHeaders(proxyReq, req);
     
     // Store host for response rewriting
@@ -377,17 +531,20 @@ const discordProxy = createProxyMiddleware({
       delete proxyRes.headers['content-length'];
       delete proxyRes.headers['content-encoding'];
       
+      recordSuccess('discord');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       res.end(body);
     } else {
+      recordSuccess('discord');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
     }
   },
   onError: (err, req, res) => {
     console.error('Discord Proxy Error:', err.message);
+    recordFailure('discord');
     if (!res.headersSent) {
-      res.status(502).json({ error: 'Discord proxy error' });
+      resFallback(req, res, 'discord', err.message);
     }
   },
   logLevel: 'silent'
@@ -401,10 +558,15 @@ const geforceNowProxy = createProxyMiddleware({
   followRedirects: true,
   ws: true,
   selfHandleResponse: true,
+  timeout: PROXY_TIMEOUTS.connect,
+  proxyTimeout: PROXY_TIMEOUTS.proxy,
   pathRewrite: {
     [`^${PATHS.geforcenow}`]: ''
   },
   onProxyReq: (proxyReq, req) => {
+    if (checkCircuit('geforcenow')) {
+      return resFallback(req, res, 'geforcenow', 'Service temporarily unavailable (circuit open)');
+    }
     sanitizeRequestHeaders(proxyReq, req);
     proxyReq.removeHeader('x-requested-with');
   },
@@ -435,17 +597,20 @@ const geforceNowProxy = createProxyMiddleware({
       delete proxyRes.headers['content-length'];
       delete proxyRes.headers['content-encoding'];
       
+      recordSuccess('geforcenow');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       res.end(body);
     } else {
+      recordSuccess('geforcenow');
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
     }
   },
   onError: (err, req, res) => {
     console.error('GeForce NOW Proxy Error:', err.message);
+    recordFailure('geforcenow');
     if (!res.headersSent) {
-      res.status(502).json({ error: 'GeForce NOW proxy error' });
+      resFallback(req, res, 'geforcenow', err.message);
     }
   },
   logLevel: 'silent'
