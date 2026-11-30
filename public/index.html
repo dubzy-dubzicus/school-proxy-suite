@@ -588,20 +588,87 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    .proxy-iframe {
+    /* Proxy Landing Page */
+    .proxy-landing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .proxy-landing-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .proxy-landing-icon.github { background: linear-gradient(135deg, #24292e, #2f363d); }
+    .proxy-landing-icon.discord { background: linear-gradient(135deg, #5865f2, #4752c4); }
+    .proxy-landing-icon.geforcenow { background: linear-gradient(135deg, #76b900, #5a9900); }
+
+    .proxy-landing-icon svg {
+      width: 40px;
+      height: 40px;
+      color: white;
+    }
+
+    .proxy-landing h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--fg-primary), var(--fg-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .proxy-landing-desc {
+      color: var(--fg-secondary);
+      max-width: 400px;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .proxy-landing-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .custom-url-form {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 500px;
       width: 100%;
-      height: 70vh;
-      min-height: 500px;
-      border: none;
-      background: var(--bg-primary);
-      display: block;
     }
 
-    .proxy-iframe:focus {
-      outline: none;
+    .custom-url-form .address-input {
+      flex: 1;
+      min-width: 250px;
     }
 
-    /* Address Bar */
+    /* Address Bar (kept for reference, not used in landing) */
+    .address-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--glass-border);
+      flex-wrap: wrap;
+    }
     .address-bar {
       display: flex;
       align-items: center;
@@ -1001,132 +1068,105 @@
         </div>
       </section>
 
-      <!-- GitHub Proxy View -->
+      <!-- Proxy Landing Views (click to enter) -->
       <section class="view proxy-view github" id="view-github" role="tabpanel" aria-labelledby="github-tab">
-        <div class="proxy-view-header">
-          <h2 class="proxy-title">
-            <span class="proxy-title-icon">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
-              </svg>
-            </span>
-            GitHub Proxy
-          </h2>
-          <div class="proxy-actions">
-            <button class="btn btn-secondary" id="githubRefresh" aria-label="Refresh GitHub">
+        <div class="proxy-landing">
+          <div class="proxy-landing-icon github">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </div>
+          <h2>GitHub Proxy</h2>
+          <p class="proxy-landing-desc">Browse GitHub repositories, code, issues, and pull requests through the proxy.</p>
+          <div class="proxy-landing-actions">
+            <button class="btn btn-primary proxy-enter" data-service="github" data-path="/">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"/>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                <path d="M9 18l6-6-6-6"/>
               </svg>
-              Refresh
+              Enter GitHub
             </button>
-            <button class="btn btn-secondary" id="githubNewTab" aria-label="Open GitHub in new tab">
+            <button class="btn btn-secondary proxy-custom-url" data-service="github">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
+                <path d="M21 12V7H5V21H17"/>
+                <path d="M21 3L9 15"/>
+                <path d="M15 3h6v6"/>
               </svg>
-              New Tab
+              Custom URL
             </button>
           </div>
-        </div>
-
-        <div class="address-bar">
-          <span class="address-label">Address</span>
-          <div class="address-input-wrapper">
-            <input type="url" class="address-input" id="githubAddress" placeholder="https://github.com/" value="https://github.com/" autocomplete="off" spellcheck="false">
+          <div class="custom-url-form" id="githubCustomForm" style="display:none;">
+            <input type="url" class="address-input" id="githubCustomUrl" placeholder="https://github.com/user/repo" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary" id="githubCustomGo">Go</button>
+            <button class="btn btn-ghost" id="githubCustomCancel">Cancel</button>
           </div>
-          <button class="address-go" id="githubGo">Go</button>
-        </div>
-
-        <div class="proxy-frame-container loading" id="githubFrameContainer">
-          <iframe class="proxy-iframe" id="githubFrame" src="/app/gh/" title="GitHub Proxy" allow="clipboard-read; clipboard-write; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
         </div>
       </section>
 
       <!-- Discord Proxy View -->
       <section class="view proxy-view discord" id="view-discord" role="tabpanel" aria-labelledby="discord-tab">
-        <div class="proxy-view-header">
-          <h2 class="proxy-title">
-            <span class="proxy-title-icon">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.442.748-.693 1.123a18.27 18.27 0 0 0-5.474 0 12.64 12.64 0 0 0-.694-1.124.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.068.068 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.467.076.076 0 0 0 .04-.105 13.107 13.107 0 0 0-.467-1.215.077.077 0 0 0-.106-.047 13.106 13.106 0 0 0-1.216.467.076.076 0 0 0-.105.04 14.09 14.09 0 0 0-.468 1.227.077.077 0 0 0 .028.085 19.839 19.839 0 0 0 6.067-3.148.077.077 0 0 0 .003-.111.076.076 0 0 0-.037-.052c.619-1.955.999-4.025.998-6.149a.066.066 0 0 0-.032-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-              </svg>
-            </span>
-            Discord Proxy
-          </h2>
-          <div class="proxy-actions">
-            <button class="btn btn-secondary" id="discordRefresh" aria-label="Refresh Discord">
+        <div class="proxy-landing">
+          <div class="proxy-landing-icon discord">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.442.748-.693 1.123a18.27 18.27 0 0 0-5.474 0 12.64 12.64 0 0 0-.694-1.124.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.068.068 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.467.076.076 0 0 0 .04-.105 13.107 13.107 0 0 0-.467-1.215.077.077 0 0 0-.106-.047 13.106 13.106 0 0 0-1.216.467.076.076 0 0 0-.105.04 14.09 14.09 0 0 0-.468 1.227.077.077 0 0 0 .028.085 19.839 19.839 0 0 0 6.067-3.148.077.077 0 0 0 .003-.111.076.076 0 0 0-.037-.052c.619-1.955.999-4.025.998-6.149a.066.066 0 0 0-.032-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+          </div>
+          <h2>Discord Proxy</h2>
+          <p class="proxy-landing-desc">Access Discord web app — chat, voice, servers, and DMs through the proxy.</p>
+          <div class="proxy-landing-actions">
+            <button class="btn btn-primary proxy-enter" data-service="discord" data-path="/app">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"/>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                <path d="M9 18l6-6-6-6"/>
               </svg>
-              Refresh
+              Enter Discord
             </button>
-            <button class="btn btn-secondary" id="discordNewTab" aria-label="Open Discord in new tab">
+            <button class="btn btn-secondary proxy-custom-url" data-service="discord">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
+                <path d="M21 12V7H5V21H17"/>
+                <path d="M21 3L9 15"/>
+                <path d="M15 3h6v6"/>
               </svg>
-              New Tab
+              Custom URL
             </button>
           </div>
-        </div>
-
-        <div class="address-bar">
-          <span class="address-label">Address</span>
-          <div class="address-input-wrapper">
-            <input type="url" class="address-input" id="discordAddress" placeholder="https://discord.com/app" value="https://discord.com/app" autocomplete="off" spellcheck="false">
+          <div class="custom-url-form" id="discordCustomForm" style="display:none;">
+            <input type="url" class="address-input" id="discordCustomUrl" placeholder="https://discord.com/channels/@me" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary" id="discordCustomGo">Go</button>
+            <button class="btn btn-ghost" id="discordCustomCancel">Cancel</button>
           </div>
-          <button class="address-go" id="discordGo">Go</button>
-        </div>
-
-        <div class="proxy-frame-container loading" id="discordFrameContainer">
-          <iframe class="proxy-iframe" id="discordFrame" src="/app/dc/app" title="Discord Proxy" allow="clipboard-read; clipboard-write; microphone; camera; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
         </div>
       </section>
 
       <!-- GeForce NOW Proxy View -->
       <section class="view proxy-view geforcenow" id="view-geforcenow" role="tabpanel" aria-labelledby="geforcenow-tab">
-        <div class="proxy-view-header">
-          <h2 class="proxy-title">
-            <span class="proxy-title-icon">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-              </svg>
-            </span>
-            GeForce NOW Proxy
-          </h2>
-          <div class="proxy-actions">
-            <button class="btn btn-secondary" id="geforcenowRefresh" aria-label="Refresh GeForce NOW">
+        <div class="proxy-landing">
+          <div class="proxy-landing-icon geforcenow">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h2>GeForce NOW Proxy</h2>
+          <p class="proxy-landing-desc">Stream games from the cloud — access your library through the proxy.</p>
+          <div class="proxy-landing-actions">
+            <button class="btn btn-primary proxy-enter" data-service="geforcenow" data-path="/">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"/>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                <path d="M9 18l6-6-6-6"/>
               </svg>
-              Refresh
+              Enter GeForce NOW
             </button>
-            <button class="btn btn-secondary" id="geforcenowNewTab" aria-label="Open GeForce NOW in new tab">
+            <button class="btn btn-secondary proxy-custom-url" data-service="geforcenow">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
+                <path d="M21 12V7H5V21H17"/>
+                <path d="M21 3L9 15"/>
+                <path d="M15 3h6v6"/>
               </svg>
-              New Tab
+              Custom URL
             </button>
           </div>
-        </div>
-
-        <div class="address-bar">
-          <span class="address-label">Address</span>
-          <div class="address-input-wrapper">
-            <input type="url" class="address-input" id="geforcenowAddress" placeholder="https://play.geforcenow.com" value="https://play.geforcenow.com" autocomplete="off" spellcheck="false">
+          <div class="custom-url-form" id="geforcenowCustomForm" style="display:none;">
+            <input type="url" class="address-input" id="geforcenowCustomUrl" placeholder="https://play.geforcenow.com/mall" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary" id="geforcenowCustomGo">Go</button>
+            <button class="btn btn-ghost" id="geforcenowCustomCancel">Cancel</button>
           </div>
-          <button class="address-go" id="geforcenowGo">Go</button>
-        </div>
-
-        <div class="proxy-frame-container loading" id="geforcenowFrameContainer">
-          <iframe class="proxy-iframe" id="geforcenowFrame" src="/app/gfn/" title="GeForce NOW Proxy" allow="clipboard-read; clipboard-write; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
         </div>
       </section>
     </main>
@@ -1149,22 +1189,7 @@
     // Application State
     const state = {
       currentView: 'welcome',
-      views: ['welcome', 'github', 'discord', 'geforcenow'],
-      iframes: {
-        github: document.getElementById('githubFrame'),
-        discord: document.getElementById('discordFrame'),
-        geforcenow: document.getElementById('geforcenowFrame')
-      },
-      frameContainers: {
-        github: document.getElementById('githubFrameContainer'),
-        discord: document.getElementById('discordFrameContainer'),
-        geforcenow: document.getElementById('geforcenowFrameContainer')
-      },
-      addresses: {
-        github: document.getElementById('githubAddress'),
-        discord: document.getElementById('discordAddress'),
-        geforcenow: document.getElementById('geforcenowAddress')
-      }
+      views: ['welcome', 'github', 'discord', 'geforcenow']
     };
 
     // Default URLs for each service
@@ -1185,7 +1210,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       initNavigation();
       initServiceCards();
-      initProxyControls();
+      initProxyLandings();
       checkConnection();
       handleHashRouting();
       window.addEventListener('hashchange', handleHashRouting);
@@ -1250,71 +1275,71 @@
       });
     }
 
-    // Proxy controls (address bar, refresh, new tab)
-    function initProxyControls() {
+    // Proxy landing page controls (enter button, custom URL)
+    function initProxyLandings() {
       state.views.filter(v => v !== 'welcome').forEach(service => {
-        const frame = state.iframes[service];
-        const container = state.frameContainers[service];
-        const addressInput = state.addresses[service];
-        const goBtn = document.getElementById(`${service}Go`);
-        const refreshBtn = document.getElementById(`${service}Refresh`);
-        const newTabBtn = document.getElementById(`${service}NewTab`);
+        const enterBtn = document.querySelector(`.proxy-enter[data-service="${service}"]`);
+        const customBtn = document.querySelector(`.proxy-custom-url[data-service="${service}"]`);
+        const customForm = document.getElementById(`${service}CustomForm`);
+        const customUrlInput = document.getElementById(`${service}CustomUrl`);
+        const customGoBtn = document.getElementById(`${service}CustomGo`);
+        const customCancelBtn = document.getElementById(`${service}CustomCancel`);
 
-        // Frame load handling
-        frame.addEventListener('load', () => {
-          container.classList.remove('loading');
+        // Enter button - navigate to default path
+        enterBtn.addEventListener('click', () => {
+          const path = enterBtn.dataset.path || '/';
+          navigateToProxy(service, path);
         });
 
-        frame.addEventListener('error', () => {
-          container.classList.remove('loading');
-          showToast('error', `Failed to load ${service}. The service may be blocking iframe embedding.`);
+        // Custom URL toggle
+        customBtn.addEventListener('click', () => {
+          customForm.style.display = customForm.style.display === 'none' ? 'flex' : 'none';
+          if (customForm.style.display === 'flex') {
+            customUrlInput.focus();
+          }
         });
 
-        // Address bar navigation
-        function navigateToUrl() {
-          let url = addressInput.value.trim();
+        // Custom URL cancel
+        customCancelBtn.addEventListener('click', () => {
+          customForm.style.display = 'none';
+          customUrlInput.value = '';
+        });
+
+        // Custom URL go
+        function navigateCustom() {
+          let url = customUrlInput.value.trim();
           if (!url) return;
 
-          // Ensure URL has protocol
           if (!/^https?:\/\//i.test(url)) {
             url = 'https://' + url;
           }
 
           try {
             const parsed = new URL(url);
-            // Convert to proxy path
-            const proxyUrl = proxyPaths[service] + encodeURIComponent(parsed.pathname + parsed.search + parsed.hash);
-            frame.src = proxyUrl;
-            container.classList.add('loading');
-            addressInput.value = url;
-            showToast('success', `Navigating to ${parsed.hostname}`);
+            const path = parsed.pathname + parsed.search + parsed.hash;
+            navigateToProxy(service, path);
+            customForm.style.display = 'none';
+            customUrlInput.value = '';
           } catch (e) {
             showToast('error', 'Invalid URL');
           }
         }
 
-        goBtn.addEventListener('click', navigateToUrl);
-        addressInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') navigateToUrl();
+        customGoBtn.addEventListener('click', navigateCustom);
+        customUrlInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') navigateCustom();
         });
-
-        // Refresh button
-        refreshBtn.addEventListener('click', () => {
-          frame.src = frame.src;
-          container.classList.add('loading');
-          showToast('info', 'Refreshing...');
-        });
-
-        // New tab button
-        newTabBtn.addEventListener('click', () => {
-          const currentUrl = addressInput.value || defaultUrls[service];
-          window.open(currentUrl, '_blank', 'noopener,noreferrer');
-          showToast('success', 'Opened in new tab');
-        });
-
-        // Update address bar when iframe navigates (limited due to cross-origin)
-        // We can only detect hash changes in some cases
       });
+    }
+
+    // Navigate to proxy URL (full page navigation - no iframe)
+    function navigateToProxy(service, path) {
+      const proxyUrl = proxyPaths[service] + encodeURIComponent(path);
+      showToast('info', `Loading ${service}...`);
+      // Small delay to show toast, then navigate
+      setTimeout(() => {
+        window.location.href = proxyUrl;
+      }, 100);
     }
 
     // Hash-based routing for direct links

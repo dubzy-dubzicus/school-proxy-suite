@@ -359,12 +359,35 @@ function scrubKeywords(body, proxyPath, service) {
   return result;
 }
 
+// Navigation bar HTML to inject into proxied pages
+const NAV_BAR_HTML = `<div id="proxy-navbar" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(10,10,15,0.95);backdrop-filter:blur(10px);border-bottom:1px solid #2a2a3e;font-family:system-ui,sans-serif;display:flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+  <a href="/#welcome" style="display:flex;align-items:center;gap:0.5rem;color:#00d4aa;text-decoration:none;font-weight:600;font-size:0.875rem;padding:0.25rem 0.5rem;border-radius:4px;transition:background 0.2s;" onmouseover="this.style.background='#1a1a2e'" onmouseout="this.style.background='transparent'">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Menu</span>
+  </a>
+  <div style="flex:1"></div>
+  <div style="display:flex;gap:0.25rem;">
+    <a href="/app/gh/" style="color:#e8e8f0;text-decoration:none;padding:0.25rem 0.75rem;border-radius:4px;background:#24292e;font-size:0.75rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#2f363d'" onmouseout="this.style.background='#24292e'">GitHub</a>
+    <a href="/app/dc/app" style="color:#fff;text-decoration:none;padding:0.25rem 0.75rem;border-radius:4px;background:#5865f2;font-size:0.75rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#4752c4'" onmouseout="this.style.background='#5865f2'">App</a>
+    <a href="/app/gfn/" style="color:#fff;text-decoration:none;padding:0.25rem 0.75rem;border-radius:4px;background:#76b900;font-size:0.75rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#5a9900'" onmouseout="this.style.background='#76b900'">GFN</a>
+  </div>
+  <button onclick="document.getElementById('proxy-navbar').style.display='none'" style="background:none;border:none;color:#a0a0b0;cursor:pointer;padding:0.25rem;font-size:1.25rem;line-height:1;" title="Hide bar">×</button>
+</div>
+<style>body{padding-top:48px!important}@media(max-width:600px){#proxy-navbar{font-size:0.7rem;padding:0.35rem 0.5rem}#proxy-navbar a span{display:none}}</style>`;
+
 // Helper: Rewrite response body to proxy URLs
 function rewriteResponseBody(body, targetDomain, proxyPath, service) {
   if (!body || typeof body !== 'string') return body;
   
   // First do keyword scrubbing
   let result = scrubKeywords(body, proxyPath, service);
+  
+  // Inject navigation bar into HTML responses
+  if (result.includes('</body>')) {
+    result = result.replace('</body>', NAV_BAR_HTML + '</body>');
+  } else if (result.includes('</html>')) {
+    result = result.replace('</html>', NAV_BAR_HTML + '</html>');
+  }
   
   // Then try JSON parsing for structured rewriting
   try {
